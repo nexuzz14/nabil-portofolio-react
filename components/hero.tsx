@@ -81,9 +81,9 @@ export default function Hero() {
   }
 
   return (
-    <section id="hero" className="min-h-[85vh] flex items-center justify-center pt-12 md:pt-20">
-      <div className="max-w-screen-xl mx-auto px-6 md:px-12 lg:px-24 w-full">
-        <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-12 lg:gap-8">
+    <section id="hero" className="min-h-[85vh] flex items-center justify-center pt-8 sm:pt-12 md:pt-20">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 w-full">
+        <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-8 sm:gap-12 lg:gap-8">
           
           {/* Text Content */}
           <div className="flex-1 text-center lg:text-left">
@@ -91,9 +91,9 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6 border border-primary/20"
+              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-medium mb-4 sm:mb-6 border border-primary/20"
             >
-              <Terminal className="w-4 h-4" />
+              <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Available for Freelance Projects</span>
             </motion.div>
 
@@ -101,7 +101,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-6 leading-[1.1]"
+              className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-4 sm:mb-6 leading-[1.15] sm:leading-[1.1]"
             >
               {profile.role ? (
                 // Simple parser to make words wrapped in * * have gradient
@@ -121,7 +121,7 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed whitespace-pre-wrap"
+              className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 sm:mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed whitespace-pre-wrap"
             >
               {profile.bio || "I help businesses and individuals create fast, secure, and modern websites. From landing pages to complex web applications."}
             </motion.p>
@@ -130,19 +130,19 @@ export default function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="flex flex-col sm:flex-row items-center gap-4 justify-center lg:justify-start"
+              className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 justify-center lg:justify-start"
             >
               <a 
                 href="#contact"
                 onClick={scrollToContact}
-                className="w-full sm:w-auto px-8 py-4 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/25 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-7 py-3.5 sm:px-8 sm:py-4 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/25 flex items-center justify-center gap-2 text-sm sm:text-base"
               >
-                Start a Project <ArrowRight className="w-5 h-5" />
+                Start a Project <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
               </a>
               <a 
                 href="#projects"
                 onClick={scrollToProjects}
-                className="w-full sm:w-auto px-8 py-4 bg-background border border-border text-foreground rounded-full font-semibold hover:bg-muted transition-all flex items-center justify-center"
+                className="w-full sm:w-auto px-7 py-3.5 sm:px-8 sm:py-4 bg-background border border-border text-foreground rounded-full font-semibold hover:bg-muted transition-all flex items-center justify-center text-sm sm:text-base"
               >
                 View My Work
               </a>
@@ -154,9 +154,9 @@ export default function Hero() {
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex-1 w-full max-w-md lg:max-w-none relative"
+            className="flex-1 w-full max-w-md lg:max-w-none relative flex justify-center"
           >
-            <div className="relative aspect-square md:aspect-[4/3] lg:aspect-square w-full max-w-[500px] mx-auto">
+            <div className="relative aspect-square w-[240px] sm:w-[340px] lg:w-[460px] max-w-full mx-auto">
               {/* Decorative elements */}
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-blue-500/20 rounded-full md:rounded-3xl blur-3xl animate-pulse"></div>
               
@@ -167,6 +167,7 @@ export default function Hero() {
                     alt={profile.name || "Profile Avatar"}
                     fill
                     priority
+                    sizes="(max-width: 640px) 240px, (max-width: 1024px) 340px, 460px"
                     className="object-cover"
                   />
                 </div>

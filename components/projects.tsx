@@ -30,6 +30,7 @@ function ProjectImageCarousel({ images, title, className = "aspect-video" }: { i
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true })
   const [canScrollPrev, setCanScrollPrev] = useState(false)
   const [canScrollNext, setCanScrollNext] = useState(false)
+  const [selectedIndex, setSelectedIndex] = useState(0)
 
   useEffect(() => {
     if (!emblaApi) return
@@ -37,6 +38,7 @@ function ProjectImageCarousel({ images, title, className = "aspect-video" }: { i
     const onSelect = () => {
       setCanScrollPrev(emblaApi.canScrollPrev())
       setCanScrollNext(emblaApi.canScrollNext())
+      setSelectedIndex(emblaApi.selectedScrollSnap())
     }
     
     emblaApi.on('select', onSelect)
@@ -51,6 +53,7 @@ function ProjectImageCarousel({ images, title, className = "aspect-video" }: { i
           src="/placeholder.svg"
           alt={title}
           fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover"
         />
       </div>
@@ -64,6 +67,7 @@ function ProjectImageCarousel({ images, title, className = "aspect-video" }: { i
           src={images[0] || "/placeholder.svg"}
           alt={title}
           fill
+          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition duration-500 group-hover:scale-105"
         />
       </div>
@@ -72,7 +76,7 @@ function ProjectImageCarousel({ images, title, className = "aspect-video" }: { i
 
   return (
     <div className={`relative overflow-hidden bg-muted group/carousel ${className}`}>
-      <div className="overflow-hidden h-full" ref={emblaRef}>
+      <div className="overflow-hidden absolute inset-0" ref={emblaRef}>
         <div className="flex h-full">
           {images.map((img, i) => (
             <div className="flex-[0_0_100%] min-w-0 relative h-full" key={i}>
@@ -80,6 +84,7 @@ function ProjectImageCarousel({ images, title, className = "aspect-video" }: { i
                 src={img || "/placeholder.svg"}
                 alt={`${title} - image ${i + 1}`}
                 fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                 className="object-cover transition duration-500 group-hover/carousel:scale-105"
               />
             </div>
@@ -89,30 +94,35 @@ function ProjectImageCarousel({ images, title, className = "aspect-video" }: { i
       
       {canScrollPrev && (
         <button 
-          className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm border border-border flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity z-10 hover:bg-background"
+          type="button"
+          className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-background/85 backdrop-blur-md border border-border/80 flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100 transition-opacity z-20 hover:bg-background shadow-md"
           onClick={(e) => { e.stopPropagation(); emblaApi?.scrollPrev(); }}
           aria-label="Previous image"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4 text-foreground" />
         </button>
       )}
       
       {canScrollNext && (
         <button 
-          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-background/80 backdrop-blur-sm border border-border flex items-center justify-center opacity-0 group-hover/carousel:opacity-100 transition-opacity z-10 hover:bg-background"
+          type="button"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-background/85 backdrop-blur-md border border-border/80 flex items-center justify-center opacity-90 sm:opacity-0 sm:group-hover/carousel:opacity-100 transition-opacity z-20 hover:bg-background shadow-md"
           onClick={(e) => { e.stopPropagation(); emblaApi?.scrollNext(); }}
           aria-label="Next image"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-4 h-4 text-foreground" />
         </button>
       )}
       
-      <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5 z-10">
+      <div className="absolute bottom-2.5 left-0 right-0 flex justify-center items-center gap-1.5 z-20 pointer-events-auto">
         {images.map((_, i) => (
-          <div 
+          <button 
             key={i} 
-            className={`w-1.5 h-1.5 rounded-full bg-white/70 shadow-sm transition-all ${
-              emblaApi?.selectedScrollSnap() === i ? 'w-3 bg-white' : ''
+            type="button"
+            onClick={(e) => { e.stopPropagation(); emblaApi?.scrollTo(i); }}
+            aria-label={`Go to slide ${i + 1}`}
+            className={`rounded-full transition-all duration-300 ${
+              selectedIndex === i ? 'w-4 h-1.5 bg-primary shadow-sm' : 'w-1.5 h-1.5 bg-white/70 hover:bg-white shadow-sm ring-1 ring-black/20'
             }`}
           />
         ))}
@@ -154,7 +164,17 @@ const defaultProjects: Project[] = [
   }
 ]
 
-export default function Projects({ limit }: { limit?: number }) {
+export default function Projects({ 
+  limit, 
+  showHeader = true, 
+  title, 
+  subtitle 
+}: { 
+  limit?: number
+  showHeader?: boolean
+  title?: string
+  subtitle?: string
+}) {
   const [projects, setProjects] = useState<Project[]>(defaultProjects)
   const [loading, setLoading] = useState(false)
   const [selectedProject, setSelectedProject] = useState<Project | null>(null)
@@ -207,17 +227,28 @@ export default function Projects({ limit }: { limit?: number }) {
 
   return (
     <section id="projects" className="scroll-mt-28">
-      <div className="mb-12 flex items-end justify-between">
-        <div>
-          <h2 className="text-3xl font-bold text-foreground mb-4">{limit ? "Featured Work" : "All Projects"}</h2>
-          <div className="w-20 h-1 bg-primary rounded-full"></div>
+      {showHeader && (
+        <div className="mb-10 sm:mb-12">
+          <div className="flex items-end justify-between">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 sm:mb-4">
+                {title || (limit ? "Featured Work" : "All Projects")}
+              </h2>
+              <div className="w-20 h-1 bg-primary rounded-full"></div>
+            </div>
+            {limit && (
+              <Link href="/projects" className="hidden sm:flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
+                View All <ExternalLink className="w-4 h-4" />
+              </Link>
+            )}
+          </div>
+          {subtitle && (
+            <p className="text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed mt-4">
+              {subtitle}
+            </p>
+          )}
         </div>
-        {limit && (
-          <Link href="/projects" className="hidden sm:flex items-center gap-2 text-sm font-medium text-primary hover:text-primary/80 transition-colors">
-            View All <ExternalLink className="w-4 h-4" />
-          </Link>
-        )}
-      </div>
+      )}
 
       {loading ? (
         <div className="flex justify-center items-center h-40">
@@ -229,27 +260,32 @@ export default function Projects({ limit }: { limit?: number }) {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-50px" }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6"
         >
           {projects.map((project) => (
             <motion.div 
               key={project.id} 
               variants={itemVariants} 
-              className="group relative cursor-pointer flex flex-col bg-card border border-border/50 rounded-2xl overflow-hidden hover:border-primary/50 transition-colors shadow-sm hover:shadow-md"
+              className="group relative cursor-pointer flex flex-col bg-card border border-border/50 rounded-2xl overflow-hidden hover:border-primary/50 transition-all duration-300 shadow-sm hover:shadow-md"
               onClick={() => setSelectedProject(project)}
             >
               <ProjectImageCarousel images={parseImages(project.image)} title={project.title} />
               
-              <div className="p-6 flex flex-col flex-1">
-                <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors mb-2">
-                  {project.title}
-                </h3>
+              <div className="p-5 sm:p-6 flex flex-col flex-1">
+                <div className="flex items-start justify-between gap-2 mb-2">
+                  <h3 className="text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors leading-snug">
+                    {project.title}
+                  </h3>
+                  <span className="p-1 rounded-full text-muted-foreground group-hover:text-primary transition-colors shrink-0">
+                    <ExternalLink className="w-4 h-4" />
+                  </span>
+                </div>
                 
-                <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3 mb-6 flex-1">
+                <p className="text-sm leading-relaxed text-muted-foreground line-clamp-3 mb-5 flex-1">
                   {project.description}
                 </p>
 
-                <ul className="flex flex-wrap gap-2 mt-auto" aria-label="Technologies used">
+                <ul className="flex flex-wrap gap-1.5 sm:gap-2 mt-auto" aria-label="Technologies used">
                   {project.technologies?.slice(0, 3).map((tech) => (
                     <li key={tech}>
                       <span className="inline-flex items-center rounded-md bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
@@ -272,56 +308,68 @@ export default function Projects({ limit }: { limit?: number }) {
       )}
 
       {limit && (
-        <div className="mt-12 flex justify-center sm:hidden">
-          <Link href="/projects" className="bg-primary/10 text-primary px-8 py-3 rounded-full font-medium flex items-center gap-2 hover:bg-primary/20 transition-colors">
+        <div className="mt-10 sm:mt-12 flex justify-center sm:hidden">
+          <Link href="/projects" className="bg-primary/10 text-primary px-7 py-3 rounded-full font-medium flex items-center gap-2 hover:bg-primary/20 transition-colors text-sm">
             View All Projects <ExternalLink className="w-4 h-4" />
           </Link>
         </div>
       )}
 
       <Dialog open={!!selectedProject} onOpenChange={(open) => !open && setSelectedProject(null)}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl">
+        <DialogContent className="w-[94vw] sm:w-full max-w-lg sm:max-w-3xl max-h-[85vh] sm:max-h-[90vh] overflow-y-auto p-0 gap-0 rounded-2xl flex flex-col border border-border/70 shadow-2xl">
           {selectedProject && (
             <>
-              <ProjectImageCarousel 
-                images={parseImages(selectedProject.image)} 
-                title={selectedProject.title}
-                className="w-full aspect-[16/9]"
-              />
+              <div className="w-full shrink-0">
+                <ProjectImageCarousel 
+                  images={parseImages(selectedProject.image)} 
+                  title={selectedProject.title}
+                  className="w-full aspect-video sm:aspect-[16/9]"
+                />
+              </div>
               
-              <div className="p-6 sm:p-8">
-                <DialogHeader className="mb-4">
-                  <DialogTitle className="text-2xl sm:text-3xl font-bold">{selectedProject.title}</DialogTitle>
+              <div className="p-5 sm:p-8 flex flex-col gap-4 sm:gap-5 flex-1">
+                <DialogHeader className="text-left space-y-1">
+                  <DialogTitle className="text-xl sm:text-2xl md:text-3xl font-bold leading-tight text-foreground">
+                    {selectedProject.title}
+                  </DialogTitle>
                   <DialogDescription className="sr-only">
                     Details about {selectedProject.title}
                   </DialogDescription>
                 </DialogHeader>
                 
-                <div className="space-y-6">
-                  <div className="flex flex-wrap gap-2">
-                    {selectedProject.technologies?.map((tech) => (
-                      <span key={tech} className="inline-flex items-center rounded-md bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
+                <div className="flex flex-wrap gap-1.5 sm:gap-2">
+                  {selectedProject.technologies?.map((tech) => (
+                    <span key={tech} className="inline-flex items-center rounded-md bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                      {tech}
+                    </span>
+                  ))}
+                </div>
 
-                  <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-none text-muted-foreground">
-                    <p className="whitespace-pre-wrap leading-relaxed">{selectedProject.description}</p>
-                  </div>
-                  
-                  <div className="flex flex-wrap gap-4 pt-4 border-t border-border/50">
-                    {selectedProject.live_url && selectedProject.live_url !== "#" && (
-                      <a href={selectedProject.live_url} target="_blank" rel="noopener noreferrer" className="bg-primary text-primary-foreground px-6 py-2.5 rounded-full font-medium flex items-center gap-2 hover:bg-primary/90 transition-all shadow-sm hover:shadow-primary/25 text-sm">
-                        <ExternalLink className="w-4 h-4" /> Visit Website
-                      </a>
-                    )}
-                    {selectedProject.github_url && selectedProject.github_url !== "#" && (
-                      <a href={selectedProject.github_url} target="_blank" rel="noopener noreferrer" className="bg-background text-foreground border border-border px-6 py-2.5 rounded-full font-medium flex items-center gap-2 hover:bg-muted transition-colors text-sm">
-                        <Github className="w-4 h-4" /> View Source
-                      </a>
-                    )}
-                  </div>
+                <div className="prose prose-sm sm:prose-base dark:prose-invert max-w-none text-muted-foreground">
+                  <p className="whitespace-pre-wrap leading-relaxed">{selectedProject.description}</p>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-3 pt-4 border-t border-border/50 mt-auto">
+                  {selectedProject.live_url && selectedProject.live_url !== "#" && (
+                    <a 
+                      href={selectedProject.live_url} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="w-full sm:w-auto bg-primary text-primary-foreground px-6 py-2.5 rounded-full font-medium flex items-center justify-center gap-2 hover:bg-primary/90 transition-all shadow-sm hover:shadow-primary/25 text-sm"
+                    >
+                      <ExternalLink className="w-4 h-4" /> Visit Website
+                    </a>
+                  )}
+                  {selectedProject.github_url && selectedProject.github_url !== "#" && (
+                    <a 
+                      href={selectedProject.github_url} 
+                      target="_blank" 
+                      rel="noopener noreferrer" 
+                      className="w-full sm:w-auto bg-background text-foreground border border-border px-6 py-2.5 rounded-full font-medium flex items-center justify-center gap-2 hover:bg-muted transition-colors text-sm"
+                    >
+                      <Github className="w-4 h-4" /> View Source
+                    </a>
+                  )}
                 </div>
               </div>
             </>

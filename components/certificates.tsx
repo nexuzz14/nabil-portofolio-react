@@ -97,9 +97,9 @@ export default function Certificates() {
             <div className="absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-primary/5 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.1)] lg:group-hover:drop-shadow-lg"></div>
             
             <div className="relative z-10 sm:grid sm:grid-cols-8 sm:gap-8 md:gap-4 items-center">
-              <div className="z-10 mb-4 sm:col-span-2 sm:mb-0">
-                {cert.image ? (
-                  <div className="relative overflow-hidden rounded border border-border/50 aspect-video sm:aspect-auto sm:h-20 sm:w-32 bg-muted flex items-center justify-center">
+              <div className="z-10 mb-3 sm:mb-0 sm:col-span-2">
+                {cert.image && cert.image !== '/placeholder.svg' ? (
+                  <div className="relative overflow-hidden rounded-xl border border-border/50 h-28 sm:h-20 sm:w-32 w-full bg-muted flex items-center justify-center">
                     {cert.image.includes('.pdf') ? (
                       <a href={cert.image} target="_blank" rel="noopener noreferrer" className="w-full h-full flex flex-col items-center justify-center text-primary hover:bg-primary/5 transition-colors">
                         <FileText className="w-6 h-6 mb-1" />
@@ -110,12 +110,13 @@ export default function Certificates() {
                         src={cert.image}
                         alt={cert.title}
                         fill
+                        sizes="(max-width: 640px) 100vw, 128px"
                         className="object-cover transition group-hover:scale-105"
                       />
                     )}
                   </div>
                 ) : (
-                  <div className="relative overflow-hidden rounded border border-border/50 aspect-video sm:aspect-auto sm:h-20 sm:w-32 bg-primary/10 flex items-center justify-center text-primary">
+                  <div className="relative overflow-hidden rounded-xl border border-border/50 h-24 sm:h-20 sm:w-32 w-full bg-primary/10 flex items-center justify-center text-primary">
                     <Award className="w-8 h-8" />
                   </div>
                 )}

@@ -29,17 +29,17 @@ export default function BackToTop() {
 
   return (
     <div
-      className={`fixed bottom-8 right-8 z-40 transition-all duration-300 ${
+      className={`fixed bottom-[4.75rem] right-5 sm:bottom-24 sm:right-6 z-40 transition-all duration-300 ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
       }`}
     >
       <Button
         onClick={scrollToTop}
         size="icon"
-        className="rounded-full shadow-lg hover:shadow-xl transition-shadow duration-300"
+        className="rounded-full h-10 w-10 sm:h-11 sm:w-11 shadow-lg hover:shadow-xl transition-all duration-300 bg-background/90 backdrop-blur-md border border-border text-foreground hover:bg-muted"
         aria-label="Back to top"
       >
-        <ArrowUp className="h-4 w-4" />
+        <ArrowUp className="h-4 w-4 sm:h-5 sm:w-5" />
       </Button>
     </div>
   )

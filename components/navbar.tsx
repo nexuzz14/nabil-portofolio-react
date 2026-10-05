@@ -50,14 +50,14 @@ export default function Navbar() {
     <motion.header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         isScrolled 
-          ? "bg-background/80 backdrop-blur-md border-b border-border/50 py-4 shadow-sm" 
-          : "bg-transparent py-6"
+          ? "bg-background/80 backdrop-blur-md border-b border-border/50 py-3.5 sm:py-4 shadow-sm" 
+          : "bg-transparent py-4 sm:py-6"
       }`}
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
     >
-      <div className="max-w-screen-xl mx-auto px-6 md:px-12 lg:px-24 flex items-center justify-between">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 flex items-center justify-between">
         <a 
           href="/" 
           onClick={(e) => {
@@ -100,13 +100,14 @@ export default function Navbar() {
         </nav>
 
         {/* Mobile Nav Toggle */}
-        <div className="flex items-center gap-4 md:hidden">
+        <div className="flex items-center gap-3 md:hidden">
           <ThemeToggle />
           <button 
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="text-foreground p-2"
+            className="text-foreground p-2 rounded-lg hover:bg-muted/50 transition-colors"
+            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
           >
-            {isMobileMenuOpen ? <X /> : <Menu />}
+            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
@@ -116,7 +117,7 @@ export default function Navbar() {
         <motion.div 
           initial={{ opacity: 0, height: 0 }}
           animate={{ opacity: 1, height: "auto" }}
-          className="md:hidden bg-background border-b border-border/50 px-6 py-4"
+          className="md:hidden bg-background/95 backdrop-blur-md border-b border-border/50 px-6 py-4 shadow-lg"
         >
           <ul className="flex flex-col gap-4">
             {navItems.map((item) => (

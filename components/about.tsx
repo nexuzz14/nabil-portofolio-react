@@ -116,19 +116,19 @@ export default function About() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ delay: 0.2 }}
-          className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4"
+          className="mt-10 grid grid-cols-3 gap-2 sm:gap-4"
         >
           {statItems.map((stat) => (
             <div
               key={stat.label}
-              className="group relative rounded-xl bg-primary/5 backdrop-blur-sm border border-primary/10 p-5 text-center transition-all duration-300 hover:border-primary/25 hover:bg-primary/10"
+              className="group relative rounded-xl bg-primary/5 backdrop-blur-sm border border-primary/10 p-3 sm:p-5 text-center transition-all duration-300 hover:border-primary/25 hover:bg-primary/10"
             >
-              <stat.icon className="w-5 h-5 text-primary/50 mx-auto mb-2 transition-colors group-hover:text-primary/80" />
-              <div className="text-3xl font-bold text-foreground tabular-nums">
+              <stat.icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary/50 mx-auto mb-1.5 sm:mb-2 transition-colors group-hover:text-primary/80" />
+              <div className="text-xl sm:text-3xl font-bold text-foreground tabular-nums">
                 <AnimatedCounter value={stat.value} />
                 <span className="text-primary">+</span>
               </div>
-              <div className="text-xs font-medium text-muted-foreground mt-1 uppercase tracking-wider">
+              <div className="text-[10px] sm:text-xs font-medium text-muted-foreground mt-1 uppercase tracking-wider leading-tight">
                 {stat.label}
               </div>
             </div>

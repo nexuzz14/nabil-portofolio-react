@@ -11,8 +11,15 @@ interface Profile {
   linkedin_url: string
 }
 
+const defaultContactProfile: Profile = {
+  email: "nabil@nabilcf.my.id",
+  phone: "+62 858-0306-7018",
+  github_url: "https://github.com/nexuzz14",
+  linkedin_url: "https://linkedin.com/in/nabilcf",
+}
+
 export default function Contact() {
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(defaultContactProfile)
   
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
@@ -23,8 +30,12 @@ export default function Contact() {
 
   useEffect(() => {
     async function fetchProfile() {
-      const { data } = await supabase.from('profile').select('*').limit(1).single()
-      if (data) setProfile(data)
+      try {
+        const { data } = await supabase.from('profile').select('*').limit(1).single()
+        if (data) setProfile(data)
+      } catch (err) {
+        console.error("Error fetching contact profile:", err)
+      }
     }
     fetchProfile()
   }, [])
@@ -77,17 +88,17 @@ export default function Contact() {
         <div className="w-20 h-1 bg-primary rounded-full"></div>
       </div>
 
-      <div className="rounded-2xl bg-primary/5 p-8 border border-primary/10">
-        <h3 className="text-2xl font-bold mb-2">Let's build something together.</h3>
-        <p className="text-muted-foreground mb-8">
+      <div className="rounded-2xl bg-primary/5 p-5 sm:p-8 border border-primary/10">
+        <h3 className="text-xl sm:text-2xl font-bold mb-2">Let's build something together.</h3>
+        <p className="text-sm sm:text-base text-muted-foreground mb-8">
           Feel free to reach out if you're looking for a developer, have a question, or just want to connect.
         </p>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Social Links */}
           <div>
             <h4 className="text-sm font-semibold mb-4 text-foreground/80 uppercase tracking-wider">Find me online</h4>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-3 sm:gap-4">
               {profile.email && (
                 <a href={`mailto:${profile.email}`} aria-label="Email" className="w-12 h-12 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 transition-colors shadow-lg shadow-primary/20">
                   <Mail className="w-5 h-5" />

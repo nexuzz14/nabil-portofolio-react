@@ -38,24 +38,16 @@ export default function ProjectsPage() {
 
           <Navbar />
 
-          <main className="relative z-10 pt-32 pb-12">
-            <div className="max-w-screen-xl mx-auto px-6 md:px-12 lg:px-24">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                className="mb-12"
-              >
-                <p className="text-muted-foreground max-w-2xl leading-relaxed mt-4">
-                  A complete archive of the projects, web applications, and freelance work I have built over the years.
-                </p>
-              </motion.div>
-
-              <Projects />
+          <main className="relative z-10 pt-24 sm:pt-32 pb-12">
+            <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24">
+              <Projects 
+                title="All Projects" 
+                subtitle="A complete archive of the projects, web applications, and freelance work I have built over the years."
+              />
             </div>
           </main>
           
-          <div className="max-w-screen-xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
+          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 relative z-10">
             <Footer />
           </div>
           <BackToTop />

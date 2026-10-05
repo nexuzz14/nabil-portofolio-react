@@ -33,9 +33,9 @@ export default function Portfolio() {
 
         <Navbar />
 
-        <main className="relative z-10 pt-24 pb-12">
+        <main className="relative z-10 pt-16 sm:pt-24 pb-12">
           <Hero />
-          <div className="max-w-screen-xl mx-auto px-6 md:px-12 lg:px-24 space-y-24 md:space-y-32 mt-24">
+          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 space-y-20 sm:space-y-24 md:space-y-32 mt-16 sm:mt-24">
             <About />
             <Projects limit={6} />
             <Experience />
@@ -46,7 +46,7 @@ export default function Portfolio() {
           </div>
         </main>
         
-        <div className="max-w-screen-xl mx-auto px-6 md:px-12 lg:px-24 relative z-10">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 relative z-10">
           <Footer />
         </div>
         <BackToTop />

@@ -127,7 +127,7 @@ export default function Education() {
                 </header>
                 
                 <div className="z-10 sm:col-span-6">
-                  <h3 className="font-medium leading-snug text-foreground flex items-center gap-2">
+                  <h3 className="font-medium leading-snug text-foreground flex flex-wrap items-center gap-2">
                     <span className="text-base font-semibold group-hover:text-primary transition-colors">{item.institution}</span>
                     {item.status && (
                        <span className="inline-flex items-center rounded-full bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-500 border border-blue-500/20">
