@@ -1,65 +1,33 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
 import { supabase } from "@/lib/supabase"
+import { defaultExperiences, type PortfolioExperience } from "@/lib/portfolio-data"
+import { useAutoTranslate, useLanguage } from "./language-provider"
 
-interface Experience {
-  id: string
-  title: string
-  company: string
-  period: string
-  location: string
-  status: string
-  skills: string[]
-  achievements: string[]
-  is_featured?: boolean
-}
-
-const defaultExperience: Experience[] = [
-  {
-    id: '1',
-    title: 'Senior Full-Stack Developer & Freelance Engineer',
-    company: 'Freelance & Independent Solutions',
-    period: '2023 - Present',
-    location: 'Indonesia / Remote',
-    status: 'Active',
-    skills: ['Laravel', 'Next.js', 'React', 'TypeScript', 'Supabase', 'Tailwind CSS'],
-    achievements: [
-      'Engineered high-performance web applications and custom business platforms for diverse clients.',
-      'Architected scalable backend REST APIs and responsive modern frontends optimized for SEO and Core Web Vitals.'
-    ],
-    is_featured: true
-  },
-  {
-    id: '2',
-    title: 'Full-Stack Web Developer',
-    company: 'Digital Projects Showcase',
-    period: '2021 - 2023',
-    location: 'Indonesia',
-    status: 'Completed',
-    skills: ['PHP', 'Laravel', 'MySQL', 'JavaScript', 'REST API'],
-    achievements: [
-      'Developed tailored database applications and automation systems for enterprise workflows.',
-      'Implemented clean architectural patterns and responsive UI components.'
-    ]
-  }
-]
-
-export default function Experience() {
-  const [experience, setExperience] = useState<Experience[]>(defaultExperience)
+export default function Experience({
+  initialExperiences,
+}: {
+  initialExperiences?: PortfolioExperience[]
+}) {
+  const { t } = useLanguage()
+  const [experience, setExperience] = useState<PortfolioExperience[]>(
+    initialExperiences ?? defaultExperiences
+  )
   const [loading, setLoading] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
 
   useEffect(() => {
+    if (initialExperiences) return
     async function fetchExperience() {
+      setLoading(true)
       try {
         const { data, error } = await supabase
-          .from('experiences')
-          .select('*')
-          .order('display_order', { ascending: true })
-          .order('created_at', { ascending: true })
-        
+          .from("experiences")
+          .select("*")
+          .order("display_order", { ascending: true })
+          .order("created_at", { ascending: true })
+
         if (error) throw error
         if (data && data.length > 0) setExperience(data)
       } catch (err) {
@@ -69,118 +37,111 @@ export default function Experience() {
       }
     }
     fetchExperience()
-  }, [])
+  }, [initialExperiences])
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { 
-      opacity: 1,
-      transition: { staggerChildren: 0.2 } 
-    }
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 80 } }
-  }
-
-  const collapsedExperience = experience.slice(0, 2)
+  const collapsedExperience = experience.slice(0, 3)
   const displayedExperience = isExpanded ? experience : collapsedExperience
   const showToggleBtn = experience.length > collapsedExperience.length
 
+  const flatStatuses = displayedExperience.map((item) => item.status || "")
+  const flatAchievements = displayedExperience.flatMap((item) => item.achievements || [])
+  const translatedAll = useAutoTranslate([...flatStatuses, ...flatAchievements])
+  const translatedStatuses = translatedAll.slice(0, flatStatuses.length)
+  const translatedAchievements = translatedAll.slice(flatStatuses.length)
+  let achCursor = 0
+
   return (
-    <section id="experience" className="mb-24 scroll-mt-24 md:mb-36 lg:mb-36 lg:scroll-mt-24">
-      <div className="mb-12">
-        <h2 className="text-3xl font-bold text-foreground mb-4">Work Experience</h2>
-        <div className="w-20 h-1 bg-primary rounded-full"></div>
+    <section id="experience" className="scroll-mt-24">
+      <div className="mb-8 sm:mb-10">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
+          {t.experience.eyebrow}
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          {t.experience.title}
+        </h2>
       </div>
 
       {loading ? (
-          <div className="flex justify-center items-center h-40">
-            <div className="w-8 h-8 border-t-2 border-primary rounded-full animate-spin"></div>
-          </div>
+        <div className="flex justify-center items-center h-32">
+          <div className="w-7 h-7 border-t-2 border-primary rounded-full animate-spin" />
+        </div>
       ) : (
-        <motion.div 
-          key={isExpanded ? "expanded" : "collapsed"}
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="relative space-y-8"
-        >
-          {/* Timeline vertical line - desktop only */}
-          <div className="absolute left-0 top-2 bottom-2 hidden lg:block w-0.5 bg-primary/20" />
-
-          {displayedExperience.map((item) => (
-            <motion.div key={item.id} variants={itemVariants} className="group relative lg:pl-10">
-              {/* Timeline dot - desktop only */}
-              <div className="absolute left-0 top-3 hidden lg:flex items-center justify-center">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  className="relative"
-                >
-                  <div className="w-2 h-2 rounded-full bg-primary relative z-10" />
-                  <motion.div
-                    className="absolute -inset-1.5 rounded-full border-2 border-primary/40"
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    whileInView={{ scale: [0.8, 1.3, 1], opacity: [0, 0.6, 0.3] }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: "easeOut" }}
-                  />
-                </motion.div>
-              </div>
-
-              <div className="absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-primary/5 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.1)] lg:group-hover:drop-shadow-lg"></div>
-              
-              <div className="relative z-10 sm:grid sm:grid-cols-8 sm:gap-8 md:gap-4">
-                <header className="z-10 mb-2 mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">
-                  {item.period}
-                </header>
-                
-                <div className="z-10 sm:col-span-6">
-                  <h3 className="font-medium leading-snug text-foreground">
-                    <div>
-                      <span className="text-base font-semibold group-hover:text-primary transition-colors">{item.title}</span>
-                    </div>
-                    <div className="text-muted-foreground">{item.company}</div>
+        <div className="space-y-4">
+          {displayedExperience.map((item, itemIdx) => (
+            <article
+              key={item.id}
+              className="rounded-xl border border-border bg-card dark:bg-card/60 p-5 sm:p-6 shadow-sm shadow-slate-200/60 dark:shadow-none transition-all hover:border-primary/40 hover:shadow-md dark:hover:shadow-none"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-4">
+                <div>
+                  <h3 className="text-base sm:text-lg font-semibold text-foreground leading-snug">
+                    {item.title}
                   </h3>
-                  
-                  <div className="mt-2 text-sm leading-normal text-muted-foreground">
-                    <ul className="space-y-2">
-                      {item.achievements?.map((achievement, index) => (
-                        <li key={index} className="flex items-start gap-2">
-                          <span className="text-primary mt-1.5 flex-shrink-0 w-1 h-1 rounded-full bg-primary"></span>
-                          <span>{achievement}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mt-0.5">
+                    <span className="font-medium text-foreground/85">{item.company}</span>
+                    {item.location && (
+                      <>
+                        <span>·</span>
+                        <span>{item.location}</span>
+                      </>
+                    )}
                   </div>
-
-                  <ul className="mt-4 flex flex-wrap" aria-label="Technologies used">
-                    {item.skills?.map((skill) => (
-                      <li key={skill} className="mr-1.5 mt-2">
-                        <div className="flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium leading-5 text-primary">
-                          {skill}
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="font-mono text-xs text-muted-foreground">{item.period}</span>
+                  {item.status && (
+                    <span
+                      className={`font-mono text-[10px] px-2 py-0.5 rounded border ${
+                        item.status.toLowerCase() === "active" ||
+                        item.status.toLowerCase() === "present"
+                          ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25"
+                          : "bg-muted/60 text-muted-foreground border-border/60"
+                      }`}
+                    >
+                      {translatedStatuses[itemIdx] || item.status}
+                    </span>
+                  )}
                 </div>
               </div>
-            </motion.div>
+
+              {item.achievements && item.achievements.length > 0 && (
+                <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {item.achievements.map((achievement, index) => {
+                    const text = translatedAchievements[achCursor++] ?? achievement
+                    return (
+                      <li key={index} className="flex items-start gap-2.5">
+                        <span className="mt-2 w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0" />
+                        <span>{text}</span>
+                      </li>
+                    )
+                  })}
+                </ul>
+              )}
+
+              {item.skills && item.skills.length > 0 && (
+                <ul className="mt-4 pt-4 border-t border-border/50 flex flex-wrap gap-1.5" aria-label="Technologies used">
+                  {item.skills.map((skill) => (
+                    <li key={skill}>
+                      <span className="inline-flex items-center rounded-md bg-muted/70 border border-border/60 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        {skill}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </article>
           ))}
-        </motion.div>
+        </div>
       )}
 
       {!loading && showToggleBtn && (
-        <div className="mt-12 flex justify-center">
-          <button 
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="bg-primary/10 text-primary px-8 py-3 rounded-full font-medium flex items-center gap-2 hover:bg-primary/20 transition-colors"
+            className="px-5 py-2 rounded-lg border border-border/80 bg-card text-sm font-medium text-foreground hover:bg-muted/60 transition-colors"
           >
-            {isExpanded ? "Show Less" : "Show More Experience"}
+            {isExpanded ? t.experience.showLess : t.experience.showMore}
           </button>
         </div>
       )}

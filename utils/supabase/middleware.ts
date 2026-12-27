@@ -8,6 +8,14 @@ export async function updateSession(request: NextRequest) {
 
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !supabaseKey) {
+    if (
+      request.nextUrl.pathname.startsWith('/admin') &&
+      !request.nextUrl.pathname.startsWith('/admin/login')
+    ) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/admin/login'
+      return NextResponse.redirect(url)
+    }
     return supabaseResponse
   }
 

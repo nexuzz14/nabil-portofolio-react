@@ -35,7 +35,11 @@ export default function AdminExperience() {
 
   async function fetchExperiences() {
     setLoading(true)
-    const { data, error } = await createClient().from('experiences').select('*').order('created_at', { ascending: true })
+    const { data } = await createClient()
+      .from('experiences')
+      .select('*')
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: true })
     if (data) setExperiences(data)
     setLoading(false)
   }
@@ -282,7 +286,7 @@ export default function AdminExperience() {
         ))}
         {experiences.length === 0 && (
           <div className="text-center p-12 border border-dashed border-border/50 rounded-xl text-muted-foreground">
-            No experiences found. Click "Add Experience" to create one.
+            No experiences found. Click &quot;Add Experience&quot; to create one.
           </div>
         )}
       </div>

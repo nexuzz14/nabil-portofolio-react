@@ -1,56 +1,52 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Heart, Github, Linkedin, Mail, Instagram } from "lucide-react"
+import { usePathname, useRouter } from "next/navigation"
+import { Github, Instagram, Linkedin, Mail } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { defaultProfile, type PortfolioProfile } from "@/lib/portfolio-data"
+import { useLanguage } from "./language-provider"
 
-interface Profile {
-  email: string
-  github_url: string
-  linkedin_url: string
-  instagram_url: string
-}
-
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Certificates", href: "#certificates" },
-  { label: "Education", href: "#education" },
-  { label: "Contact", href: "#contact" },
-]
-
-const defaultFooterProfile: Profile = {
-  email: "nabil@nabilcf.my.id",
-  github_url: "https://github.com/nexuzz14",
-  linkedin_url: "https://linkedin.com/in/nabilcf",
-  instagram_url: "https://instagram.com/nabilcf_"
-}
-
-export default function Footer() {
-  const [profile, setProfile] = useState<Profile | null>(defaultFooterProfile)
+export default function Footer({ initialProfile }: { initialProfile?: PortfolioProfile }) {
+  const { t } = useLanguage()
+  const pathname = usePathname()
+  const router = useRouter()
+  const [profile, setProfile] = useState<PortfolioProfile | null>(initialProfile ?? defaultProfile)
 
   useEffect(() => {
+    if (initialProfile) return
     async function fetchProfile() {
       try {
         const { data } = await supabase
-          .from('profile')
-          .select('email, github_url, linkedin_url, instagram_url')
+          .from("profile")
+          .select("email, github_url, linkedin_url, instagram_url")
           .limit(1)
           .single()
-        if (data && (data.email || data.github_url)) setProfile(data)
+        if (data && (data.email || data.github_url)) {
+          setProfile((prev) => ({ ...(prev ?? defaultProfile), ...data }))
+        }
       } catch {}
     }
     fetchProfile()
-  }, [])
+  }, [initialProfile])
 
-  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+  const navLinks = [
+    { label: t.nav.about, id: "about" },
+    { label: t.nav.projects, id: "projects" },
+    { label: t.nav.experience, id: "experience" },
+    { label: t.nav.skills, id: "skills" },
+    { label: t.nav.certificates, id: "certificates" },
+    { label: t.nav.education, id: "education" },
+    { label: t.nav.contact, id: "contact" },
+  ]
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault()
-    const target = document.querySelector(href)
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" })
+    if (pathname !== "/") {
+      router.push(`/#${id}`)
+      return
     }
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })
   }
 
   const socialLinks = []
@@ -60,50 +56,45 @@ export default function Footer() {
   if (profile?.instagram_url) socialLinks.push({ icon: Instagram, href: profile.instagram_url, label: "Instagram" })
 
   return (
-    <footer className="border-t border-border/30 pt-12 pb-16 text-sm text-muted-foreground sm:pb-8">
-      {/* Navigation Links */}
-      <nav className="mb-8">
-        <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-          {navLinks.map((link) => (
-            <li key={link.label}>
+    <footer className="border-t border-border/60 mt-20 py-10 text-xs text-muted-foreground">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6 mb-8">
+        <nav aria-label="Footer navigation">
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {navLinks.map((link) => (
+              <li key={link.id}>
+                <a
+                  href={`/#${link.id}`}
+                  onClick={(e) => handleNavClick(e, link.id)}
+                  className="hover:text-foreground transition-colors font-medium"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {socialLinks.length > 0 && (
+          <div className="flex items-center gap-4">
+            {socialLinks.map((social) => (
               <a
-                href={link.href}
-                onClick={(e) => handleNavClick(e, link.href)}
-                className="text-muted-foreground hover:text-primary transition-colors text-sm font-medium"
+                key={social.label}
+                href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
+                className="text-muted-foreground hover:text-foreground transition-colors"
               >
-                {link.label}
+                <social.icon className="h-4 w-4" />
               </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+            ))}
+          </div>
+        )}
+      </div>
 
-      {/* Social Icons — Dynamic from Supabase */}
-      {socialLinks.length > 0 && (
-        <div className="flex justify-center gap-5 mb-8">
-          {socialLinks.map((social) => (
-            <a
-              key={social.label}
-              href={social.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={social.label}
-              className="text-muted-foreground hover:text-primary transition-colors"
-            >
-              <social.icon className="h-5 w-5" />
-            </a>
-          ))}
-        </div>
-      )}
-
-      {/* Copyright */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <p>
-          Coded in Visual Studio Code. Built with Next.js and Tailwind CSS, deployed with Vercel.
-        </p>
-        <p className="flex items-center gap-2 flex-shrink-0">
-          Crafted with <Heart className="h-4 w-4 text-red-500" />
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-6 border-t border-border/40 font-mono text-[11px]">
+        <p>© {new Date().getFullYear()} Muhammad Nabil Cahya Firdaus. {t.footer.rights}</p>
+        <p>{t.footer.builtWith}</p>
       </div>
     </footer>
   )

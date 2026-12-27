@@ -1,194 +1,227 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
-import { ArrowRight, Terminal } from "lucide-react"
+import { ArrowRight, Download, Github, Linkedin, Mail } from "lucide-react"
 import { supabase } from "@/lib/supabase"
+import { defaultProfile, DEFAULT_CV_PATH, type PortfolioProfile } from "@/lib/portfolio-data"
+import { useAutoTranslate, useLanguage } from "./language-provider"
 import Image from "next/image"
-import dynamic from "next/dynamic"
 
-// Helper to retry dynamic imports (handles transient network issues or chunk load failures)
-const dynamicWithRetry = (importFn: () => Promise<any>, retries = 2, interval = 1000) => {
-  return async () => {
-    for (let i = 0; i <= retries; i++) {
-      try {
-        return await importFn()
-      } catch (err) {
-        if (i === retries) {
-          console.warn("Failed to load 3D component after retries, using fallback:", err)
-          // Graceful fallback component that matches the design instead of crashing the page
-          return {
-            default: () => (
-              <div className="relative w-full h-full rounded-full md:rounded-[2rem] border-2 border-border/50 shadow-2xl bg-gradient-to-tr from-primary/10 via-card to-blue-500/10 flex items-center justify-center overflow-hidden">
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.15),transparent_70%)]" />
-                <div className="relative z-10 w-24 h-24 rounded-full bg-primary/10 border border-primary/30 flex items-center justify-center animate-pulse">
-                  <Terminal className="w-10 h-10 text-primary" />
-                </div>
-              </div>
-            ),
-          }
-        }
-        await new Promise((res) => setTimeout(res, interval))
-      }
-    }
-  }
-}
-
-const Hero3D = dynamic(dynamicWithRetry(() => import("@/components/hero-3d")), { 
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-full rounded-full md:rounded-[2rem] border-2 border-border/50 shadow-2xl bg-muted/20 animate-pulse flex items-center justify-center">
-      <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
-    </div>
-  )
-})
-
-interface HeroProfile {
-  role: string
-  bio: string
-  name?: string
-  avatar_url?: string
-}
-
-const defaultProfile: HeroProfile = {
-  role: "M Nabil CF — *Full-Stack Developer* & Freelance Engineer",
-  bio: "Full-Stack Developer & Freelance Engineer berpengalaman dalam membangun aplikasi web modern yang cepat, aman, dan skalabel menggunakan Laravel, React, Next.js, dan arsitektur cloud masa kini. Siap membantu mentransformasi ide digital Anda menjadi solusi nyata."
-}
-
-export default function Hero() {
-  const [profile, setProfile] = useState<HeroProfile>(defaultProfile)
+export default function Hero({ initialProfile }: { initialProfile?: PortfolioProfile }) {
+  const [profile, setProfile] = useState<PortfolioProfile>(initialProfile ?? defaultProfile)
+  const { t } = useLanguage()
 
   useEffect(() => {
+    if (initialProfile) return
     async function fetchProfile() {
       try {
-        const { data } = await supabase.from('profile').select('*').limit(1).single()
+        const { data } = await supabase.from("profile").select("*").limit(1).single()
         if (data) setProfile(data)
       } catch (err) {
         console.error("Error fetching profile:", err)
       }
     }
     fetchProfile()
-  }, [])
-
-  const scrollToContact = (e: React.MouseEvent) => {
-    e.preventDefault()
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })
-  }
+  }, [initialProfile])
 
   const scrollToProjects = (e: React.MouseEvent) => {
     e.preventDefault()
     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" })
   }
 
-  return (
-    <section id="hero" className="min-h-[85vh] flex items-center justify-center pt-8 sm:pt-12 md:pt-20">
-      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 w-full">
-        <div className="flex flex-col-reverse lg:flex-row items-center justify-between gap-8 sm:gap-12 lg:gap-8">
-          
-          {/* Text Content */}
-          <div className="flex-1 text-center lg:text-left">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-              className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-medium mb-4 sm:mb-6 border border-primary/20"
-            >
-              <Terminal className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Available for Freelance Projects</span>
-            </motion.div>
+  const headline = profile.role || defaultProfile.role
+  const bioText = profile.bio || defaultProfile.bio
+  const [translatedHeadline, translatedBio] = useAutoTranslate([headline, bioText])
 
-            <motion.h1 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.1 }}
-              className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight mb-4 sm:mb-6 leading-[1.15] sm:leading-[1.1]"
-            >
-              {profile.role ? (
-                // Simple parser to make words wrapped in * * have gradient
-                profile.role.split('*').map((text: string, i: number) => 
+  return (
+    <section id="hero" className="pt-8 sm:pt-14 pb-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Left: Positioning & Actions */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-xs font-medium">
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+              <span>{t.hero.availability}</span>
+            </div>
+
+            <div className="space-y-2.5">
+              <p className="font-mono text-sm text-muted-foreground">
+                {profile.name || defaultProfile.name}
+              </p>
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-foreground leading-[1.12]">
+                {translatedHeadline.split("*").map((text: string, i: number) =>
                   i % 2 === 1 ? (
-                    <span key={i} className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">{text}</span>
+                    <span key={i} className="text-primary">
+                      {text}
+                    </span>
                   ) : (
                     <span key={i}>{text}</span>
                   )
-                )
-              ) : (
-                <>Building <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-blue-400">Digital Solutions</span> That Grow Your Business</>
-              )}
-            </motion.h1>
+                )}
+              </h1>
+            </div>
 
-            <motion.p 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="text-base sm:text-lg md:text-xl text-muted-foreground mb-8 sm:mb-10 max-w-2xl mx-auto lg:mx-0 leading-relaxed whitespace-pre-wrap"
-            >
-              {profile.bio || "I help businesses and individuals create fast, secure, and modern websites. From landing pages to complex web applications."}
-            </motion.p>
+            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed max-w-xl">
+              {translatedBio}
+            </p>
 
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 justify-center lg:justify-start"
-            >
-              <a 
-                href="#contact"
-                onClick={scrollToContact}
-                className="w-full sm:w-auto px-7 py-3.5 sm:px-8 sm:py-4 bg-primary text-primary-foreground rounded-full font-semibold hover:bg-primary/90 transition-all shadow-lg hover:shadow-primary/25 flex items-center justify-center gap-2 text-sm sm:text-base"
-              >
-                Start a Project <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
-              </a>
-              <a 
+            {/* Primary & Secondary CTAs */}
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a
                 href="#projects"
                 onClick={scrollToProjects}
-                className="w-full sm:w-auto px-7 py-3.5 sm:px-8 sm:py-4 bg-background border border-border text-foreground rounded-full font-semibold hover:bg-muted transition-all flex items-center justify-center text-sm sm:text-base"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors"
               >
-                View My Work
+                {t.hero.viewProjects}
+                <ArrowRight className="w-4 h-4" />
               </a>
-            </motion.div>
+              <a
+                href={profile.resume_url || DEFAULT_CV_PATH}
+                target="_blank"
+                rel="noopener noreferrer"
+                download="CV_Muhammad_Nabil_Cahya_Firdaus_Dec2026.pdf"
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-card border border-border/80 text-foreground rounded-lg text-sm font-medium hover:bg-muted/60 transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                {t.hero.downloadCv}
+              </a>
+            </div>
+
+            {/* Quick Developer Links */}
+            <div className="flex flex-wrap items-center gap-5 pt-2 text-xs font-mono text-muted-foreground">
+              {profile.github_url && (
+                <a
+                  href={profile.github_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
+                  <Github className="w-4 h-4" />
+                  <span>github/nexuzz14</span>
+                </a>
+              )}
+              {profile.linkedin_url && (
+                <a
+                  href={profile.linkedin_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
+                  <Linkedin className="w-4 h-4" />
+                  <span>in/mnabilcf</span>
+                </a>
+              )}
+              {profile.email && (
+                <a
+                  href={`mailto:${profile.email}`}
+                  className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors"
+                >
+                  <Mail className="w-4 h-4" />
+                  <span>{profile.email}</span>
+                </a>
+              )}
+            </div>
           </div>
 
-          {/* Visual/Image Content */}
-          <motion.div 
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="flex-1 w-full max-w-md lg:max-w-none relative flex justify-center"
-          >
-            <div className="relative aspect-square w-[240px] sm:w-[340px] lg:w-[460px] max-w-full mx-auto">
-              {/* Decorative elements */}
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/20 to-blue-500/20 rounded-full md:rounded-3xl blur-3xl animate-pulse"></div>
-              
-              {profile.avatar_url ? (
-                <div className="relative w-full h-full rounded-full md:rounded-[2rem] overflow-hidden border-2 border-border/50 shadow-2xl bg-muted z-10">
-                  <Image 
-                    src={profile.avatar_url}
-                    alt={profile.name || "Profile Avatar"}
-                    fill
-                    priority
-                    sizes="(max-width: 640px) 240px, (max-width: 1024px) 340px, 460px"
-                    className="object-cover"
-                  />
+          {/* Right: Engineering Spec Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-xl border border-border bg-card dark:bg-card/80 backdrop-blur-sm shadow-md shadow-slate-200/70 dark:shadow-none overflow-hidden">
+              {/* Card Title Bar */}
+              <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/70 bg-muted/60 dark:bg-muted/30">
+                <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-border" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-border" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-border" />
+                  </div>
+                  <span className="font-mono text-xs text-muted-foreground ml-1">
+                    {t.hero.specHeader}
+                  </span>
                 </div>
-              ) : (
-                <div className="absolute inset-0 w-full h-full z-10">
-                  <Hero3D />
+                <div className="flex items-center gap-2">
+                  {profile.avatar_url && (
+                    <div className="relative w-5 h-5 rounded-full overflow-hidden border border-border">
+                      <Image
+                        src={profile.avatar_url}
+                        alt={profile.name || "Avatar"}
+                        fill
+                        sizes="20px"
+                        className="object-cover"
+                      />
+                    </div>
+                  )}
+                  <span className="font-mono text-[10px] font-medium px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                    {t.hero.specStatus}
+                  </span>
                 </div>
-              )}
-              
-              {/* Floating badges */}
-              <div className="absolute -bottom-6 -left-6 bg-background border border-border/50 p-4 rounded-xl shadow-xl z-20 hidden md:block animate-bounce" style={{ animationDuration: '3s' }}>
-                <p className="text-sm font-bold text-foreground">Next.js & React</p>
-                <p className="text-xs text-muted-foreground">Modern Tech Stack</p>
               </div>
-              <div className="absolute -top-6 -right-6 bg-background border border-border/50 p-4 rounded-xl shadow-xl z-20 hidden md:block animate-bounce" style={{ animationDuration: '4s', animationDelay: '1s' }}>
-                <p className="text-sm font-bold text-foreground">100%</p>
-                <p className="text-xs text-muted-foreground">Client Satisfaction</p>
+
+              {/* Spec Body */}
+              <div className="p-5 font-mono text-xs space-y-4">
+                <div className="space-y-2">
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specRoleLabel}</span>
+                    <span className="col-span-8 text-foreground font-medium">
+                      {t.hero.specRoleValue}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specBaseLabel}</span>
+                    <span className="col-span-8 text-foreground">{t.hero.specBaseValue}</span>
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specEduLabel}</span>
+                    <span className="col-span-8 text-foreground">{t.hero.specEduValue}</span>
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">
+                      {t.hero.specCurrentLabel}
+                    </span>
+                    <span className="col-span-8 text-primary font-medium">
+                      {t.hero.specCurrentValue}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specCertLabel}</span>
+                    <span className="col-span-8 text-foreground">{t.hero.specCertValue}</span>
+                  </div>
+                </div>
+
+                <div className="border-t border-border/60 pt-3.5 space-y-2">
+                  <p className="text-[11px] text-muted-foreground uppercase tracking-wider">
+                    {t.hero.specStackTitle}
+                  </p>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specBackend}</span>
+                    <span className="col-span-8 text-foreground">
+                      Laravel · NestJS · Node.js
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specFrontend}</span>
+                    <span className="col-span-8 text-foreground">
+                      React · Next.js · Flutter
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specData}</span>
+                    <span className="col-span-8 text-foreground">
+                      PostgreSQL · MySQL · Supabase
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-12 gap-2">
+                    <span className="col-span-4 text-muted-foreground">{t.hero.specTesting}</span>
+                    <span className="col-span-8 text-foreground">
+                      PHPUnit · Playwright · pgTAP
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
-          </motion.div>
-
+          </div>
         </div>
       </div>
     </section>

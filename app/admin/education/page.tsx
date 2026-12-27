@@ -13,6 +13,7 @@ interface Education {
   degree: string
   period: string
   location: string
+  avg?: string
   status: string
   coursework: string[]
   achievements: string[]
@@ -35,7 +36,11 @@ export default function AdminEducation() {
 
   async function fetchEducation() {
     setLoading(true)
-    const { data, error } = await createClient().from('education').select('*').order('created_at', { ascending: true })
+    const { data } = await createClient()
+      .from('education')
+      .select('*')
+      .order('display_order', { ascending: true })
+      .order('created_at', { ascending: true })
     if (data) setEducation(data)
     setLoading(false)
   }
@@ -176,9 +181,9 @@ export default function AdminEducation() {
             </div>
           </div>
           
-          <div className="grid sm:grid-cols-3 gap-4">
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="space-y-2">
-              <Label>Period (e.g. 2020 - 2024)</Label>
+              <Label>Period (e.g. 2026 - Present)</Label>
               <Input value={currentEducation.period || ''} onChange={e => setCurrentEducation({...currentEducation, period: e.target.value})} required />
             </div>
             <div className="space-y-2">
@@ -186,8 +191,12 @@ export default function AdminEducation() {
               <Input value={currentEducation.location || ''} onChange={e => setCurrentEducation({...currentEducation, location: e.target.value})} />
             </div>
             <div className="space-y-2">
-              <Label>Status (e.g. Graduated)</Label>
+              <Label>Status (e.g. Undergraduate)</Label>
               <Input value={currentEducation.status || ''} onChange={e => setCurrentEducation({...currentEducation, status: e.target.value})} />
+            </div>
+            <div className="space-y-2">
+              <Label>Grade / GPA (optional)</Label>
+              <Input value={currentEducation.avg || ''} onChange={e => setCurrentEducation({...currentEducation, avg: e.target.value})} placeholder="e.g. 86.55/100" />
             </div>
           </div>
 
@@ -271,7 +280,10 @@ export default function AdminEducation() {
                   <h3 className="font-semibold">{edu.institution}</h3>
                   {edu.status && <span className="text-xs bg-blue-500/10 text-blue-500 px-2 py-0.5 rounded-full">{edu.status}</span>}
                 </div>
-                <p className="text-sm font-medium mt-1">{edu.degree}</p>
+                <p className="text-sm font-medium mt-1">
+                  {edu.degree}
+                  {edu.avg ? <span className="font-mono text-xs text-muted-foreground ml-2">· {edu.avg}</span> : null}
+                </p>
                 <p className="text-sm text-muted-foreground">{edu.period}</p>
               </div>
             </div>
@@ -283,7 +295,7 @@ export default function AdminEducation() {
         ))}
         {education.length === 0 && (
           <div className="text-center p-12 border border-dashed border-border/50 rounded-xl text-muted-foreground">
-            No education history found. Click "Add Education" to create one.
+            No education history found. Click &quot;Add Education&quot; to create one.
           </div>
         )}
       </div>

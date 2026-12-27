@@ -224,7 +224,7 @@ export default function AdminProfile() {
                 onChange={e => setProfile({...profile, role: e.target.value})} 
                 required
               />
-              <p className="text-xs text-muted-foreground">Tips: Gunakan tanda bintang (*) untuk memberikan warna gradient pada kata. Contoh: Building *Digital Solutions* That Grow Your Business</p>
+              <p className="text-xs text-muted-foreground">Tips: Wrap words in * * to highlight them in primary color. Example: *Full Stack Developer* &amp; Backend Architect</p>
             </div>
           </div>
 

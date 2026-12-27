@@ -1,58 +1,34 @@
-"use client"
-
-import { useState, useEffect } from "react"
-import { ThemeProvider } from "@/components/theme-provider"
 import Navbar from "@/components/navbar"
 import Projects from "@/components/projects"
 import Footer from "@/components/footer"
-import LoadingScreen from "@/components/loading-screen"
 import BackToTop from "@/components/back-to-top"
-import { motion } from "framer-motion"
+import { getProjectsData } from "@/lib/portfolio-data"
 
-export default function ProjectsPage() {
-  const [mounted, setMounted] = useState(false)
-  const [isLoading, setIsLoading] = useState(true)
+export const revalidate = 60
 
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted) {
-    return null
-  }
+export default async function ProjectsPage() {
+  const { profile, projects } = await getProjectsData()
 
   return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem={true}>
-      {isLoading && <LoadingScreen onComplete={() => setIsLoading(false)} />}
-      
-      {!isLoading && (
-        <div className="relative min-h-screen bg-background text-foreground selection:bg-primary/30 selection:text-primary transition-colors duration-300">
-          
-          {/* Unified Global Background */}
-          <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
-            <div className="absolute top-[-10%] left-[-10%] w-[40vw] h-[40vw] bg-primary/10 rounded-full blur-[120px] mix-blend-screen animate-pulse" style={{ animationDuration: '8000ms' }}></div>
-            <div className="absolute top-[40%] right-[-10%] w-[35vw] h-[35vw] bg-blue-500/10 rounded-full blur-[120px] mix-blend-screen animate-pulse" style={{ animationDuration: '10000ms' }}></div>
-            <div className="absolute bottom-[-10%] left-[20%] w-[45vw] h-[45vw] bg-purple-500/10 rounded-full blur-[120px] mix-blend-screen animate-pulse" style={{ animationDuration: '12000ms' }}></div>
-            <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:4rem_4rem]"></div>
-          </div>
+    <div className="relative min-h-screen bg-background text-foreground selection:bg-primary/20 selection:text-primary transition-colors duration-300">
+      {/* Subtle Engineering Grid Background */}
+      <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_50%_at_50%_-15%,hsl(var(--primary)/0.08),transparent)] dark:bg-[radial-gradient(ellipse_80%_50%_at_50%_-15%,hsl(var(--primary)/0.12),transparent)]" />
+        <div className="absolute inset-0 bg-engineering-grid [mask-image:radial-gradient(ellipse_85%_65%_at_50%_0%,#000_65%,transparent_100%)]" />
+      </div>
 
-          <Navbar />
+      <Navbar />
 
-          <main className="relative z-10 pt-24 sm:pt-32 pb-12">
-            <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24">
-              <Projects 
-                title="All Projects" 
-                subtitle="A complete archive of the projects, web applications, and freelance work I have built over the years."
-              />
-            </div>
-          </main>
-          
-          <div className="max-w-screen-xl mx-auto px-4 sm:px-6 md:px-12 lg:px-24 relative z-10">
-            <Footer />
-          </div>
-          <BackToTop />
+      <main className="relative z-10 pt-24 sm:pt-32 pb-16">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <Projects initialProjects={projects} enableFilter />
         </div>
-      )}
-    </ThemeProvider>
+      </main>
+
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <Footer initialProfile={profile} />
+      </div>
+      <BackToTop />
+    </div>
   )
 }

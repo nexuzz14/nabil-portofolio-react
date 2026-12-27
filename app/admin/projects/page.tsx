@@ -130,9 +130,10 @@ export default function AdminProjects() {
     const { id, created_at, ...rest } = currentProject as any
     const payload = {
       ...rest,
+      github_url: (rest.github_url || "").trim() || "#",
+      live_url: (rest.live_url || "").trim() || "#",
       technologies: cleanTech,
-      // Store images as JSON string if database column is text
-      image: JSON.stringify(cleanImages)
+      image: JSON.stringify(cleanImages),
     }
 
     try {
@@ -271,8 +272,24 @@ export default function AdminProjects() {
               <Input value={currentProject.title || ''} onChange={e => setCurrentProject({...currentProject, title: e.target.value})} required />
             </div>
             <div className="space-y-2">
-              <Label>Badge (e.g., NEW, FEATURED)</Label>
-              <Input value={currentProject.badge || ''} onChange={e => setCurrentProject({...currentProject, badge: e.target.value})} />
+              <Label>Category Badge</Label>
+              <Input
+                value={currentProject.badge || ''}
+                onChange={e => setCurrentProject({...currentProject, badge: e.target.value})}
+                placeholder="Backend, Full-Stack, Production PWA"
+              />
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {["Backend", "Full-Stack", "Production PWA"].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setCurrentProject({ ...currentProject, badge: preset })}
+                    className="font-mono text-[10px] px-2 py-0.5 rounded border border-border/70 bg-muted/40 hover:border-primary/50 hover:text-primary transition-colors"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
           
@@ -325,8 +342,7 @@ export default function AdminProjects() {
                     <Input 
                       value={img} 
                       onChange={e => handleArrayChange(setImages, images, index, e.target.value)} 
-                      placeholder="Paste URL or click Upload"
-                      required 
+                      placeholder="Optional: paste URL or upload (leave empty for Architecture Card)"
                     />
                     
                     <input 
@@ -390,12 +406,12 @@ export default function AdminProjects() {
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>GitHub URL (use # if none)</Label>
-              <Input value={currentProject.github_url || ''} onChange={e => setCurrentProject({...currentProject, github_url: e.target.value})} required />
+              <Label>GitHub URL (optional, defaults to #)</Label>
+              <Input value={currentProject.github_url || ''} onChange={e => setCurrentProject({...currentProject, github_url: e.target.value})} placeholder="https://github.com/..." />
             </div>
             <div className="space-y-2">
-              <Label>Live URL (use # if none)</Label>
-              <Input value={currentProject.live_url || ''} onChange={e => setCurrentProject({...currentProject, live_url: e.target.value})} required />
+              <Label>Live URL (optional, defaults to #)</Label>
+              <Input value={currentProject.live_url || ''} onChange={e => setCurrentProject({...currentProject, live_url: e.target.value})} placeholder="https://..." />
             </div>
           </div>
 
@@ -446,7 +462,7 @@ export default function AdminProjects() {
         ))}
         {projects.length === 0 && (
           <div className="text-center p-12 border border-dashed border-border/50 rounded-xl text-muted-foreground">
-            No projects found. Click "Add Project" to create one.
+            No projects found. Click &quot;Add Project&quot; to create one.
           </div>
         )}
       </div>

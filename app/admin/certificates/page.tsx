@@ -93,15 +93,26 @@ export default function AdminCertificates() {
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
-    
-    if (currentCert.id) {
-      await createClient().from('certificates').update(currentCert).eq('id', currentCert.id)
-    } else {
-      await createClient().from('certificates').insert([currentCert])
+
+    const { id, created_at, ...payload } = currentCert as any
+    try {
+      if (currentCert.id) {
+        const { error } = await createClient()
+          .from("certificates")
+          .update(payload)
+          .eq("id", currentCert.id)
+        if (error) throw error
+      } else {
+        const { error } = await createClient().from("certificates").insert([payload])
+        if (error) throw error
+      }
+
+      setIsEditing(false)
+      fetchCertificates()
+    } catch (error: any) {
+      console.error("Error saving certificate:", error)
+      alert("Failed to save certificate: " + error.message)
     }
-    
-    setIsEditing(false)
-    fetchCertificates()
   }
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -321,7 +332,7 @@ export default function AdminCertificates() {
         ))}
         {certificates.length === 0 && (
           <div className="text-center p-12 border border-dashed border-border/50 rounded-xl text-muted-foreground">
-            No certificates found. Click "Add Certificate" to create one.
+            No certificates found. Click &quot;Add Certificate&quot; to create one.
           </div>
         )}
       </div>

@@ -1,5 +1,39 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import { z } from 'zod';
+
+const contactSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
+  email: z.string().trim().email('Invalid email address').max(150),
+  phone: z
+    .string()
+    .trim()
+    .max(25)
+    .regex(/^[0-9+\-\s()]*$/, 'Invalid phone number')
+    .optional()
+    .or(z.literal('')),
+  message: z.string().trim().min(5, 'Message must be at least 5 characters').max(2000),
+  website: z.string().optional(),
+});
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const ipRequests = new Map<string, number[]>();
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const windowStart = now - RATE_LIMIT_WINDOW_MS;
+  const recent = (ipRequests.get(ip) ?? []).filter((ts) => ts > windowStart);
+
+  if (recent.length >= RATE_LIMIT_MAX_REQUESTS) {
+    ipRequests.set(ip, recent);
+    return true;
+  }
+
+  recent.push(now);
+  ipRequests.set(ip, recent);
+  return false;
+}
 
 function escapeHtml(str: string): string {
   return str
@@ -11,10 +45,39 @@ function escapeHtml(str: string): string {
 }
 
 export async function POST(request: Request) {
-  const { name, email, phone, message } = await request.json();
+  const forwardedFor = request.headers.get('x-forwarded-for');
+  const clientIp =
+    forwardedFor?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip')?.trim() ||
+    'unknown';
 
-  if (!name || !email || !message) {
-    return NextResponse.json({ message: 'Missing required fields' }, { status: 400 });
+  if (isRateLimited(clientIp)) {
+    return NextResponse.json(
+      { message: 'Too many requests. Please try again later.' },
+      { status: 429 }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ message: 'Invalid JSON payload' }, { status: 400 });
+  }
+
+  const parsed = contactSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { message: parsed.error.issues[0]?.message || 'Invalid input' },
+      { status: 400 }
+    );
+  }
+
+  const { name, email, phone, message, website } = parsed.data;
+
+  // Honeypot check: silently accept bot submissions without sending notifications
+  if (website && website.trim().length > 0) {
+    return NextResponse.json({ success: true, message: 'Message processed successfully!' }, { status: 200 });
   }
 
   const safeName = escapeHtml(name);

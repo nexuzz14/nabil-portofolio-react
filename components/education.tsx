@@ -1,52 +1,33 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { motion } from "framer-motion"
 import { supabase } from "@/lib/supabase"
+import { defaultEducation, type PortfolioEducation } from "@/lib/portfolio-data"
+import { useAutoTranslate, useLanguage } from "./language-provider"
 
-interface Education {
-  id: string
-  institution: string
-  degree: string
-  period: string
-  location: string
-  status: string
-  coursework: string[]
-  achievements: string[]
-  gpa?: string
-  is_featured?: boolean
-}
-
-const defaultEducation: Education[] = [
-  {
-    id: '1',
-    degree: 'Software Engineering & Web Technologies',
-    institution: 'Pendidikan Rekayasa Perangkat Lunak',
-    period: '2020 - 2024',
-    location: 'Indonesia',
-    status: 'Lulus',
-    gpa: '3.85',
-    achievements: [
-      'Fokus mendalam pada Software Architecture, Web Security, dan Database Design.',
-      'Aktif mengembangkan proyek open-source dan aplikasi skala produksi.'
-    ]
-  }
-]
-
-export default function Education() {
-  const [education, setEducation] = useState<Education[]>(defaultEducation)
+export default function Education({
+  initialEducation,
+}: {
+  initialEducation?: PortfolioEducation[]
+}) {
+  const { t } = useLanguage()
+  const [education, setEducation] = useState<PortfolioEducation[]>(
+    initialEducation ?? defaultEducation
+  )
   const [loading, setLoading] = useState(false)
   const [isExpanded, setIsExpanded] = useState(false)
 
   useEffect(() => {
+    if (initialEducation) return
     async function fetchEducation() {
+      setLoading(true)
       try {
         const { data, error } = await supabase
-          .from('education')
-          .select('*')
-          .order('display_order', { ascending: true })
-          .order('created_at', { ascending: true })
-        
+          .from("education")
+          .select("*")
+          .order("display_order", { ascending: true })
+          .order("created_at", { ascending: true })
+
         if (error) throw error
         if (data && data.length > 0) setEducation(data)
       } catch (err) {
@@ -56,124 +37,121 @@ export default function Education() {
       }
     }
     fetchEducation()
-  }, [])
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { 
-      opacity: 1,
-      transition: { staggerChildren: 0.2 } 
-    }
-  }
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 80 } }
-  }
+  }, [initialEducation])
 
   const collapsedEducation = education.slice(0, 2)
   const displayedEducation = isExpanded ? education : collapsedEducation
   const showToggleBtn = education.length > collapsedEducation.length
 
+  const flatDegrees = displayedEducation.map((item) => item.degree || "")
+  const flatStatuses = displayedEducation.map((item) => item.status || "")
+  const flatAchievements = displayedEducation.flatMap((item) => item.achievements || [])
+  const translatedAll = useAutoTranslate([...flatDegrees, ...flatStatuses, ...flatAchievements])
+  const translatedDegrees = translatedAll.slice(0, flatDegrees.length)
+  const translatedStatuses = translatedAll.slice(
+    flatDegrees.length,
+    flatDegrees.length + flatStatuses.length
+  )
+  const translatedAchievements = translatedAll.slice(flatDegrees.length + flatStatuses.length)
+  let achCursor = 0
+
   return (
-    <section id="education" className="mb-24 scroll-mt-24 md:mb-36 lg:mb-36 lg:scroll-mt-24">
-      <div className="mb-12">
-        <h2 className="text-3xl font-bold text-foreground mb-4">Education</h2>
-        <div className="w-20 h-1 bg-primary rounded-full"></div>
+    <section id="education" className="scroll-mt-24">
+      <div className="mb-8 sm:mb-10">
+        <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
+          {t.education.eyebrow}
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          {t.education.title}
+        </h2>
       </div>
 
       {loading ? (
-         <div className="flex justify-center items-center h-40">
-           <div className="w-8 h-8 border-t-2 border-primary rounded-full animate-spin"></div>
-         </div>
+        <div className="flex justify-center items-center h-32">
+          <div className="w-7 h-7 border-t-2 border-primary rounded-full animate-spin" />
+        </div>
       ) : (
-        <motion.div 
-          key={isExpanded ? "expanded" : "collapsed"}
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-100px" }}
-          className="relative space-y-8"
-        >
-          {/* Timeline vertical line - desktop only */}
-          <div className="absolute left-0 top-2 bottom-2 hidden lg:block w-0.5 bg-primary/20" />
-
-          {displayedEducation.map((item) => (
-            <motion.div key={item.id} variants={itemVariants} className="group relative lg:pl-10">
-              {/* Timeline dot - desktop only */}
-              <div className="absolute left-0 top-3 hidden lg:flex items-center justify-center">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  whileInView={{ scale: 1 }}
-                  viewport={{ once: true }}
-                  className="relative"
-                >
-                  <div className="w-2 h-2 rounded-full bg-primary relative z-10" />
-                  <motion.div
-                    className="absolute -inset-1.5 rounded-full border-2 border-primary/40"
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    whileInView={{ scale: [0.8, 1.3, 1], opacity: [0, 0.6, 0.3] }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 1.2, ease: "easeOut" }}
-                  />
-                </motion.div>
-              </div>
-
-              <div className="absolute -inset-x-4 -inset-y-4 z-0 hidden rounded-md transition motion-reduce:transition-none lg:-inset-x-6 lg:block lg:group-hover:bg-primary/5 lg:group-hover:shadow-[inset_0_1px_0_0_rgba(148,163,184,0.1)] lg:group-hover:drop-shadow-lg"></div>
-              
-              <div className="relative z-10 sm:grid sm:grid-cols-8 sm:gap-8 md:gap-4">
-                <header className="z-10 mb-2 mt-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground sm:col-span-2">
-                  {item.period}
-                </header>
-                
-                <div className="z-10 sm:col-span-6">
-                  <h3 className="font-medium leading-snug text-foreground flex flex-wrap items-center gap-2">
-                    <span className="text-base font-semibold group-hover:text-primary transition-colors">{item.institution}</span>
-                    {item.status && (
-                       <span className="inline-flex items-center rounded-full bg-blue-500/10 px-2 py-0.5 text-xs font-medium text-blue-500 border border-blue-500/20">
-                         {item.status}
-                       </span>
-                    )}
-                  </h3>
-                  
-                  <div className="text-muted-foreground mt-1 text-sm font-medium">{item.degree}</div>
-                  
-                  <div className="mt-4 text-sm leading-normal text-muted-foreground">
-                    <ul className="space-y-2">
-                      {item.achievements?.map((achievement, index) => (
-                        <li key={index} className="flex items-start gap-2">
-                          <span className="text-primary mt-1.5 flex-shrink-0 w-1 h-1 rounded-full bg-primary"></span>
-                          <span>{achievement}</span>
-                        </li>
-                      ))}
-                    </ul>
+        <div className="space-y-4">
+          {displayedEducation.map((item, itemIdx) => {
+            const grade = item.avg || item.gpa
+            return (
+              <article
+                key={item.id}
+                className="rounded-xl border border-border bg-card dark:bg-card/60 p-5 sm:p-6 shadow-sm shadow-slate-200/60 dark:shadow-none transition-all hover:border-primary/40 hover:shadow-md dark:hover:shadow-none"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 mb-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base sm:text-lg font-semibold text-foreground leading-snug">
+                        {item.institution}
+                      </h3>
+                      {item.status && (
+                        <span className="font-mono text-[10px] px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
+                          {translatedStatuses[itemIdx] || item.status}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mt-0.5">
+                      <span className="font-medium text-foreground/85">
+                        {translatedDegrees[itemIdx] || item.degree}
+                      </span>
+                      {grade && (
+                        <>
+                          <span>·</span>
+                          <span className="font-mono text-xs">
+                            {t.education.grade}: {grade}
+                          </span>
+                        </>
+                      )}
+                    </div>
                   </div>
-
-                  {item.coursework && item.coursework.length > 0 && (
-                    <ul className="mt-4 flex flex-wrap" aria-label="Coursework">
-                      {item.coursework.map((course) => (
-                        <li key={course} className="mr-1.5 mt-2">
-                          <div className="flex items-center rounded-full bg-muted/50 border border-border/50 px-3 py-1 text-xs font-medium leading-5 text-muted-foreground">
-                            {course}
-                          </div>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
+                  <div className="font-mono text-xs text-muted-foreground shrink-0">
+                    {item.period}
+                  </div>
                 </div>
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+
+                {item.achievements && item.achievements.length > 0 && (
+                  <ul className="space-y-1.5 text-xs sm:text-sm text-muted-foreground leading-relaxed mt-3">
+                    {item.achievements.map((achievement, index) => {
+                      const text = translatedAchievements[achCursor++] ?? achievement
+                      return (
+                        <li key={index} className="flex items-start gap-2.5">
+                          <span className="mt-2 w-1.5 h-1.5 rounded-full bg-primary/70 shrink-0" />
+                          <span>{text}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                )}
+
+                {item.coursework && item.coursework.length > 0 && (
+                  <ul
+                    className="mt-4 pt-4 border-t border-border/50 flex flex-wrap gap-1.5"
+                    aria-label="Coursework"
+                  >
+                    {item.coursework.map((course) => (
+                      <li key={course}>
+                        <span className="inline-flex items-center rounded-md bg-muted/70 border border-border/60 px-2.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                          {course}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            )
+          })}
+        </div>
       )}
 
       {!loading && showToggleBtn && (
-        <div className="mt-12 flex justify-center">
-          <button 
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
             onClick={() => setIsExpanded(!isExpanded)}
-            className="bg-primary/10 text-primary px-8 py-3 rounded-full font-medium flex items-center gap-2 hover:bg-primary/20 transition-colors"
+            className="px-5 py-2 rounded-lg border border-border/80 bg-card text-sm font-medium text-foreground hover:bg-muted/60 transition-colors"
           >
-            {isExpanded ? "Show Less" : "Show More Education"}
+            {isExpanded ? t.education.showLess : t.education.showMore}
           </button>
         </div>
       )}

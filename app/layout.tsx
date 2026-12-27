@@ -3,17 +3,36 @@ import { GeistSans } from 'geist/font/sans'
 import { GeistMono } from 'geist/font/mono'
 import './globals.css'
 
-import FloatingWhatsApp from '@/components/floating-whatsapp'
+import { ThemeProvider } from '@/components/theme-provider'
+import { LanguageProvider } from '@/components/language-provider'
 
 const siteUrl = 'https://www.nabilcf.my.id'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'M Nabil CF | Full-Stack Developer & Freelance Engineer',
-  description: 'Portofolio Muhammad Nabil Cahya Firdaus, Full Stack Web Developer & Freelancer profesional ahli React, Next.js & Laravel. Siap untuk proyek website.',
-  keywords: ['Full-stack developer', 'Laravel', 'React', 'Next.js', 'Freelance Web Developer', 'Jasa Pembuatan Website', 'Programmer', 'Magelang', 'Web Developer Indonesia', 'Portfolio'],
-  authors: [{ name: 'M Nabil Cahya Firdaus', url: siteUrl }],
-  creator: 'M Nabil Cahya Firdaus',
+  title: 'Muhammad Nabil Cahya Firdaus | Full Stack Developer',
+  description:
+    'Portfolio of Muhammad Nabil Cahya Firdaus — Full Stack Developer & Informatics Engineering undergraduate at UNNES (Semarang, Indonesia). Experienced in Laravel, PHP, Node.js, NestJS, React, Next.js, MySQL, PostgreSQL, and Supabase.',
+  keywords: [
+    'Backend Developer',
+    'Full Stack Developer',
+    'Laravel Developer',
+    'Node.js Developer',
+    'NestJS',
+    'PHP',
+    'TypeScript',
+    'React',
+    'Next.js',
+    'MySQL',
+    'PostgreSQL',
+    'Supabase',
+    'Semarang',
+    'UNNES',
+    'Software Engineer Indonesia',
+    'Muhammad Nabil Cahya Firdaus',
+  ],
+  authors: [{ name: 'Muhammad Nabil Cahya Firdaus', url: siteUrl }],
+  creator: 'Muhammad Nabil Cahya Firdaus',
   icons: {
     icon: '/icon.png',
     shortcut: '/icon.png',
@@ -23,26 +42,19 @@ export const metadata: Metadata = {
     canonical: siteUrl,
   },
   openGraph: {
-    title: 'M Nabil CF | Full-Stack Developer & Freelance Engineer',
-    description: 'Portofolio Muhammad Nabil Cahya Firdaus, Full Stack Web Developer & Freelancer profesional ahli React, Next.js & Laravel. Siap untuk proyek website.',
+    title: 'Muhammad Nabil Cahya Firdaus | Full Stack Developer',
+    description:
+      'Portfolio of Muhammad Nabil Cahya Firdaus — Full Stack Developer & Informatics Engineering undergraduate at UNNES (Semarang, Indonesia).',
     url: siteUrl,
-    siteName: 'M Nabil CF Portfolio',
+    siteName: 'Muhammad Nabil Cahya Firdaus — Portfolio',
     type: 'website',
-    locale: 'id_ID',
-    images: [
-      {
-        url: '/icon.png',
-        width: 512,
-        height: 512,
-        alt: 'M Nabil CF — Full-Stack Developer',
-      },
-    ],
+    locale: 'en_US',
   },
   twitter: {
-    card: 'summary',
-    title: 'M Nabil CF | Full-Stack Developer & Freelance Engineer',
-    description: 'Portfolio of Muhammad Nabil Cahya Firdaus — Full-Stack Developer available for freelance projects.',
-    images: ['/icon.png'],
+    card: 'summary_large_image',
+    title: 'Muhammad Nabil Cahya Firdaus | Full Stack Developer',
+    description:
+      'Portfolio of Muhammad Nabil Cahya Firdaus — Full Stack Developer (Laravel, Node.js, NestJS, React, Next.js, PostgreSQL, Supabase).',
   },
   robots: {
     index: true,
@@ -57,7 +69,6 @@ export const metadata: Metadata = {
   },
 }
 
-// JSON-LD Structured Data
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -65,13 +76,37 @@ const jsonLd = {
   alternateName: 'M Nabil CF',
   url: siteUrl,
   image: `${siteUrl}/icon.png`,
-  jobTitle: 'Full-Stack Developer',
-  description: 'Full-Stack Developer and freelance engineer experienced in Laravel, React, Next.js, and more.',
-  sameAs: [
-    'https://github.com/nexuzz14',
-    'https://linkedin.com/in/nabilcf',
+  email: 'mailto:mnabilcf14@gmail.com',
+  jobTitle: 'Full Stack Developer',
+  description:
+    'Full Stack Developer and Informatics Engineering undergraduate at UNNES (Semarang, Indonesia), experienced in Laravel, Node.js, NestJS, React, Next.js, REST APIs, and relational databases.',
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Semarang',
+    addressCountry: 'ID',
+  },
+  affiliation: {
+    '@type': 'CollegeOrUniversity',
+    name: 'Universitas Negeri Semarang (UNNES)',
+  },
+  sameAs: ['https://github.com/nexuzz14', 'https://linkedin.com/in/mnabilcf/'],
+  knowsAbout: [
+    'Backend Development',
+    'Full Stack Development',
+    'Laravel',
+    'PHP',
+    'Node.js',
+    'NestJS',
+    'Express.js',
+    'TypeScript',
+    'React',
+    'Next.js',
+    'MySQL',
+    'PostgreSQL',
+    'Supabase',
+    'REST APIs',
+    'Automated Testing',
   ],
-  knowsAbout: ['Web Development', 'React', 'Next.js', 'Laravel', 'Full-Stack Development', 'Freelance Engineering'],
 }
 
 export default function RootLayout({
@@ -80,16 +115,21 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="id" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={GeistSans.className} suppressHydrationWarning>
-        {children}
-        <FloatingWhatsApp />
+      <body className={`${GeistSans.className} antialiased`} suppressHydrationWarning>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem={true}>
+          <LanguageProvider>{children}</LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

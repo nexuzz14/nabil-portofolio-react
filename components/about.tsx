@@ -1,139 +1,77 @@
 "use client"
 
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
-import { motion, useInView } from "framer-motion"
-import { Folder, Briefcase, Cpu } from "lucide-react"
+import { defaultProfile, DEFAULT_CV_PATH, type PortfolioProfile } from "@/lib/portfolio-data"
+import { useAutoTranslate, useLanguage } from "./language-provider"
+import { ArrowUpRight, Layers, Server, ShieldCheck } from "lucide-react"
 
-interface AboutProfile {
-  full_bio: string
-  resume_url?: string
-}
+const pillarIcons = [Server, Layers, ShieldCheck]
 
-function AnimatedCounter({ value }: { value: number }) {
-  const [displayValue, setDisplayValue] = useState(0)
-  const ref = useRef<HTMLSpanElement>(null)
-  const isInView = useInView(ref, { once: true, margin: "-50px" })
-  const hasAnimated = useRef(false)
+export default function About({ initialProfile }: { initialProfile?: PortfolioProfile }) {
+  const [profile, setProfile] = useState<PortfolioProfile>(initialProfile ?? defaultProfile)
+  const { t } = useLanguage()
+  const [translatedFullBio] = useAutoTranslate([profile.full_bio || ""])
 
   useEffect(() => {
-    if (value > 0 && isInView && !hasAnimated.current) {
-      hasAnimated.current = true
-      const count = { val: 0 }
-      const duration = 2000
-      const start = performance.now()
-
-      function step(now: number) {
-        const elapsed = now - start
-        const progress = Math.min(elapsed / duration, 1)
-        const eased = 1 - Math.pow(1 - progress, 3) // easeOutCubic
-        count.val = Math.round(eased * value)
-        setDisplayValue(count.val)
-        if (progress < 1) requestAnimationFrame(step)
-      }
-      requestAnimationFrame(step)
-    }
-  }, [value, isInView])
-
-  return <span ref={ref}>{displayValue}</span>
-}
-
-const defaultAboutProfile: AboutProfile = {
-  full_bio: "Muhammad Nabil Cahya Firdaus (M Nabil CF) adalah seorang Full-Stack Developer dan Freelance Engineer yang berfokus pada pengembangan solusi web modern, responsif, dan berkinerja tinggi. Berpengalaman luas dalam ekosistem pengembangan terkini seperti Laravel, React.js, Next.js, TypeScript, Node.js, serta integrasi cloud database Supabase dan PostgreSQL.\n\nDengan komitmen pada clean code, arsitektur yang skalabel, dan Search Engine Optimization (SEO), saya membangun aplikasi web yang memberikan pengalaman pengguna luar biasa dan siap mendorong pertumbuhan bisnis Anda."
-}
-
-export default function About() {
-  const [profile, setProfile] = useState<AboutProfile>(defaultAboutProfile)
-  const [stats, setStats] = useState({ projects: 6, experiences: 4, skills: 12 })
-
-  useEffect(() => {
+    if (initialProfile) return
     async function fetchProfile() {
       try {
-        const { data } = await supabase.from('profile').select('*').limit(1).single()
+        const { data } = await supabase.from("profile").select("*").limit(1).single()
         if (data && data.full_bio) setProfile(data)
       } catch {}
     }
     fetchProfile()
-  }, [])
-
-  useEffect(() => {
-    async function fetchStats() {
-      try {
-        const [projectsRes, experiencesRes, skillsRes] = await Promise.all([
-          supabase.from('projects').select('*'),
-          supabase.from('experiences').select('*'),
-          supabase.from('skills').select('*'),
-        ])
-        setStats({
-          projects: projectsRes.data?.length || 6,
-          experiences: experiencesRes.data?.length || 4,
-          skills: skillsRes.data?.length || 12,
-        })
-      } catch {}
-    }
-    fetchStats()
-  }, [])
-
-  const statItems = [
-    { label: "Projects Completed", value: stats.projects, icon: Folder },
-    { label: "Work Experiences", value: stats.experiences, icon: Briefcase },
-    { label: "Tech Skills", value: stats.skills, icon: Cpu },
-  ]
+  }, [initialProfile])
 
   return (
-    <section id="about" className="mb-16 scroll-mt-16 md:mb-24 lg:mb-36 lg:scroll-mt-24">
+    <section id="about" className="scroll-mt-24">
       <div className="mb-8">
-        <h2 className="text-3xl font-bold text-foreground mb-4">About Me</h2>
-        <div className="w-20 h-1 bg-primary rounded-full"></div>
+        <p className="font-mono text-xs uppercase tracking-widest text-primary mb-2">
+          {t.about.eyebrow}
+        </p>
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+          {t.about.title}
+        </h2>
       </div>
-      <div>
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="space-y-4 text-muted-foreground leading-relaxed whitespace-pre-wrap"
-        >
-          {profile.full_bio}
-        </motion.div>
-        
-        {profile.resume_url && (
-          <div className="mt-8">
-            <a 
-              href={profile.resume_url}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-2 font-medium text-primary hover:text-primary/80 transition-colors group"
-            >
-              <span>View Full Resume</span>
-              <svg className="transition-transform group-hover:translate-x-1" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-          </div>
-        )}
 
-        {/* Stat Counters */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.2 }}
-          className="mt-10 grid grid-cols-3 gap-2 sm:gap-4"
-        >
-          {statItems.map((stat) => (
+      <div className="space-y-4 text-sm sm:text-base text-muted-foreground leading-relaxed max-w-3xl whitespace-pre-wrap">
+        {translatedFullBio}
+      </div>
+
+      {(profile.resume_url || DEFAULT_CV_PATH) && (
+        <div className="mt-6">
+          <a
+            href={profile.resume_url || DEFAULT_CV_PATH}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary/80 transition-colors group"
+          >
+            <span>{t.about.resumeCta}</span>
+            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
+        </div>
+      )}
+
+      {/* Engineering Focus Pillars */}
+      <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-4">
+        {t.about.pillars.map((pillar, index) => {
+          const Icon = pillarIcons[index] ?? Server
+          return (
             <div
-              key={stat.label}
-              className="group relative rounded-xl bg-primary/5 backdrop-blur-sm border border-primary/10 p-3 sm:p-5 text-center transition-all duration-300 hover:border-primary/25 hover:bg-primary/10"
+              key={pillar.title}
+              className="rounded-xl border border-border bg-card dark:bg-card/60 p-5 shadow-sm shadow-slate-200/60 dark:shadow-none transition-all hover:border-primary/40 hover:shadow-md dark:hover:shadow-none"
             >
-              <stat.icon className="w-4 h-4 sm:w-5 sm:h-5 text-primary/50 mx-auto mb-1.5 sm:mb-2 transition-colors group-hover:text-primary/80" />
-              <div className="text-xl sm:text-3xl font-bold text-foreground tabular-nums">
-                <AnimatedCounter value={stat.value} />
-                <span className="text-primary">+</span>
+              <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-4">
+                <Icon className="w-4 h-4" />
               </div>
-              <div className="text-[10px] sm:text-xs font-medium text-muted-foreground mt-1 uppercase tracking-wider leading-tight">
-                {stat.label}
-              </div>
+              <h3 className="text-sm font-semibold text-foreground mb-2">{pillar.title}</h3>
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {pillar.description}
+              </p>
             </div>
-          ))}
-        </motion.div>
+          )
+        })}
       </div>
     </section>
   )

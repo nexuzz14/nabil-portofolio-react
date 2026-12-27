@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import Link from "next/link"
 import { RefreshCw, Home, AlertCircle, ChevronDown } from "lucide-react"
 
 export default function GlobalError({
@@ -99,13 +100,13 @@ export default function GlobalError({
                 <span>{isReloading ? "Memuat Ulang..." : "Muat Ulang Halaman"}</span>
               </button>
 
-              <a
+              <Link
                 href="/"
                 className="w-full sm:w-auto px-8 py-4 bg-gray-900 hover:bg-gray-800 border border-gray-800 text-gray-200 rounded-full font-semibold transition-all flex items-center justify-center gap-2"
               >
                 <Home className="w-4 h-4 text-blue-400" />
                 <span>Kembali ke Beranda</span>
-              </a>
+              </Link>
             </div>
 
             {/* Discreet Technical Details Collapsible */}
