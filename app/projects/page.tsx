@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import Navbar from "@/components/navbar"
 import Projects from "@/components/projects"
 import Footer from "@/components/footer"
@@ -5,6 +6,21 @@ import BackToTop from "@/components/back-to-top"
 import { getProjectsData } from "@/lib/portfolio-data"
 
 export const revalidate = 60
+
+export const metadata: Metadata = {
+  title: "Projects",
+  description:
+    "Explore backend systems, full-stack web applications, and freelance client projects built by Muhammad Nabil Cahya Firdaus using Laravel, NestJS, React, Next.js, Flutter, and Supabase.",
+  alternates: {
+    canonical: "/projects",
+  },
+  openGraph: {
+    title: "Projects | Muhammad Nabil Cahya Firdaus",
+    description:
+      "Curated archive of backend APIs, full-stack web applications, and production freelance deliveries.",
+    url: "/projects",
+  },
+}
 
 export default async function ProjectsPage() {
   const { profile, projects } = await getProjectsData()

@@ -10,7 +10,10 @@ const siteUrl = 'https://www.nabilcf.my.id'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: 'Muhammad Nabil Cahya Firdaus | Full Stack Developer',
+  title: {
+    default: 'Muhammad Nabil Cahya Firdaus | Full Stack Developer',
+    template: '%s | Muhammad Nabil Cahya Firdaus',
+  },
   description:
     'Portfolio of Muhammad Nabil Cahya Firdaus — Full Stack Developer & Informatics Engineering undergraduate at UNNES (Semarang, Indonesia). Experienced in Laravel, PHP, Node.js, NestJS, React, Next.js, MySQL, PostgreSQL, and Supabase.',
   keywords: [
@@ -71,41 +74,54 @@ export const metadata: Metadata = {
 
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: 'Muhammad Nabil Cahya Firdaus',
-  alternateName: 'M Nabil CF',
-  url: siteUrl,
-  image: `${siteUrl}/icon.png`,
-  email: 'mailto:mnabilcf14@gmail.com',
-  jobTitle: 'Full Stack Developer',
-  description:
-    'Full Stack Developer and Informatics Engineering undergraduate at UNNES (Semarang, Indonesia), experienced in Laravel, Node.js, NestJS, React, Next.js, REST APIs, and relational databases.',
-  address: {
-    '@type': 'PostalAddress',
-    addressLocality: 'Semarang',
-    addressCountry: 'ID',
-  },
-  affiliation: {
-    '@type': 'CollegeOrUniversity',
-    name: 'Universitas Negeri Semarang (UNNES)',
-  },
-  sameAs: ['https://github.com/nexuzz14', 'https://linkedin.com/in/mnabilcf/'],
-  knowsAbout: [
-    'Backend Development',
-    'Full Stack Development',
-    'Laravel',
-    'PHP',
-    'Node.js',
-    'NestJS',
-    'Express.js',
-    'TypeScript',
-    'React',
-    'Next.js',
-    'MySQL',
-    'PostgreSQL',
-    'Supabase',
-    'REST APIs',
-    'Automated Testing',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${siteUrl}/#website`,
+      url: siteUrl,
+      name: 'Muhammad Nabil Cahya Firdaus — Portfolio',
+      alternateName: ['nabil.dev', 'nabilcf', 'M Nabil CF'],
+      inLanguage: ['en', 'id'],
+    },
+    {
+      '@type': 'Person',
+      '@id': `${siteUrl}/#person`,
+      name: 'Muhammad Nabil Cahya Firdaus',
+      alternateName: 'M Nabil CF',
+      url: siteUrl,
+      image: `${siteUrl}/icon.png`,
+      email: 'mailto:mnabilcf14@gmail.com',
+      jobTitle: 'Full Stack Developer',
+      description:
+        'Full Stack Developer and Informatics Engineering undergraduate at UNNES (Semarang, Indonesia), experienced in Laravel, Node.js, NestJS, React, Next.js, REST APIs, and relational databases.',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Semarang',
+        addressCountry: 'ID',
+      },
+      affiliation: {
+        '@type': 'CollegeOrUniversity',
+        name: 'Universitas Negeri Semarang (UNNES)',
+      },
+      sameAs: ['https://github.com/nexuzz14', 'https://linkedin.com/in/mnabilcf/'],
+      knowsAbout: [
+        'Backend Development',
+        'Full Stack Development',
+        'Laravel',
+        'PHP',
+        'Node.js',
+        'NestJS',
+        'Express.js',
+        'TypeScript',
+        'React',
+        'Next.js',
+        'MySQL',
+        'PostgreSQL',
+        'Supabase',
+        'REST APIs',
+        'Automated Testing',
+      ],
+    },
   ],
 }
 

@@ -16,7 +16,11 @@ export async function updateSession(request: NextRequest) {
       url.pathname = '/admin/login'
       return NextResponse.redirect(url)
     }
-    return supabaseResponse
+    if (request.nextUrl.pathname.startsWith('/admin')) {
+    supabaseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow')
+  }
+
+  return supabaseResponse
   }
 
   const supabase = createServerClient(
@@ -52,6 +56,10 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone()
     url.pathname = '/admin/login'
     return NextResponse.redirect(url)
+  }
+
+  if (request.nextUrl.pathname.startsWith('/admin')) {
+    supabaseResponse.headers.set('X-Robots-Tag', 'noindex, nofollow')
   }
 
   return supabaseResponse
