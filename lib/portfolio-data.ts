@@ -288,9 +288,16 @@ export const defaultEducation: PortfolioEducation[] = [
     period: '2026 - Present',
     location: 'Semarang, Indonesia',
     status: 'Undergraduate',
-    coursework: ['Informatics Engineering', 'Software Engineering', 'Databases', 'Algorithms'],
+    coursework: [
+      'Programming Fundamentals (C++)',
+      'Operating Systems & Linux',
+      'Algorithms & Data Structures',
+      'Software Engineering',
+    ],
     achievements: [
-      'Active undergraduate student focusing on backend architecture and full-stack web engineering.',
+      'Remastered Ubuntu 26.04.1 LTS into "DevNusa Linux 26.04", a bootable BIOS+UEFI educational developer distro (SquashFS layer merging via Python, xorriso/zstd ISO build pipeline, custom Plymouth/GDM branding, and offline Subiquity installer fixes).',
+      'Built C++ algorithmic and console applications for Programming Fundamentals (DASPRO), including the DOMAS / FinTrack Console team project and an interactive web-based exam simulator (simulasi-uas-daspro).',
+      'Completed Operating Systems (SO) Linux administration labs (Kali Linux, Linux file systems, CPU scheduling) and attended Red Hat Academy Day UNNES.',
     ],
     is_featured: true,
   },
